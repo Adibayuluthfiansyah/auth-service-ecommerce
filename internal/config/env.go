@@ -1,7 +1,9 @@
 package config
 
 import (
+	"fmt"
 	"os"
+	"strconv"
 	"time"
 
 	"github.com/joho/godotenv"
@@ -13,6 +15,30 @@ func getEnv(key string) string {
 		return ""
 	}
 	return value
+}
+
+func getEnvAsInt(key string, fallback int) int {
+	value := getEnv(key)
+	if value == "" {
+		return fallback
+	}
+	i, err := strconv.Atoi(value)
+	if err != nil {
+		panic(fmt.Sprintf("%s must be integer %v", key, err))
+	}
+	return i
+}
+
+func getEnvAsDuration(key string, fallback time.Duration) time.Duration {
+	value := getEnv(key)
+	if value == "" {
+		return fallback
+	}
+	d, err := time.ParseDuration(value)
+	if err != nil {
+		panic(fmt.Sprintf("%s invalid duration: %v", key, err))
+	}
+	return d
 }
 
 func Load() (*Config, error) {
@@ -35,12 +61,15 @@ func Load() (*Config, error) {
 		},
 
 		DB: DatabaseConfig{
-			Host:     getEnv("DB_HOST"),
-			Port:     getEnv("DB_PORT"),
-			User:     getEnv("DB_USER"),
-			Password: getEnv("DB_PASSWORD"),
-			Name:     getEnv("DB_NAME"),
-			SSLMode:  getEnv("DB_SSLMODE"),
+			Host:            getEnv("DB_HOST"),
+			Port:            getEnv("DB_PORT"),
+			User:            getEnv("DB_USER"),
+			Password:        getEnv("DB_PASSWORD"),
+			Name:            getEnv("DB_NAME"),
+			SSLMode:         getEnv("DB_SSLMODE"),
+			MaxOpenConns:    getEnvAsInt("DB_MAX_OPEN_CONNS", 25),
+			MaxIdleConns:    getEnvAsInt("DB_MAX_IDLE_CONNS", 10),
+			ConnMaxLifeTime: getEnvAsDuration("DB_CONN_MAX_LIFETIME", 30*time.Minute),
 		},
 
 		JWT: JwtConfig{
