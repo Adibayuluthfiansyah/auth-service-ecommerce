@@ -1,8 +1,13 @@
 package main
 
 import (
+	"context"
 	"log/slog"
+	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/Adibayuluthfiansyah/auth-service/internal/config"
 	"github.com/Adibayuluthfiansyah/auth-service/internal/database"
@@ -16,7 +21,7 @@ func main() {
 		panic(err)
 	}
 	log := logger.New(cfg.App.Env)
-	_, err = database.NewPostgres(cfg.DB)
+	db, err := database.NewPostgres(cfg.DB)
 	if err != nil {
 		log.Error(
 			"failed to init database",
@@ -25,11 +30,27 @@ func main() {
 		os.Exit(1)
 	}
 	log.Info("database connected")
+	r := router.New(db)
+	srv := &http.Server{
+		Addr:    ":" + cfg.App.Port,
+		Handler: r,
+	}
+	go func() {
+		log.Info("start server", slog.String("port", cfg.App.Port))
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			log.Error("error on start server", slog.Any("error", err))
+		}
+	}()
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	<-quit
+	log.Info("shutting down server")
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
 
-	r := router.New()
-	log.Info("starting http server", slog.String("port", cfg.App.Port))
-	if err := r.Run(":" + cfg.App.Port); err != nil {
-		log.Error("failed to start server", slog.Any("error", err))
+	if err := srv.Shutdown(ctx); err != nil {
+		log.Error("server forced to shutdown", slog.Any("error", err))
 		os.Exit(1)
 	}
+	log.Info("server exit")
 }

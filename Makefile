@@ -39,7 +39,7 @@ docker-logs:
 	docker compose logs -f
 
 migrate-up:
-	migrate -path migrations -database "$(DB_URL)" up
+	migrate -path migration -database "$(DB_URL)" up
 
 migrate-down:
 	migrate -path migrations -database "$(DB_URL)" down
