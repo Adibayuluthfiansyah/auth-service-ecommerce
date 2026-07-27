@@ -5,10 +5,10 @@ CREATE TABLE users (
   password_hash TEXT,
   avatar_url TEXT,
   role VARCHAR(20) NOT NULL DEFAULT 'USER' CHECK (role IN('USER','ADMIN')),
-  email_verified_at TIMESTAMPZ,
-  created_at TIMESTAMPZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPZ NOT NULL DEFAULT NOW(),
-  deleted_at TIMESTAMPZ
+  email_verified_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  deleted_at TIMESTAMPTZ
 );
 
 
