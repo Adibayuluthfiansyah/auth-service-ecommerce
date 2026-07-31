@@ -30,7 +30,7 @@ func main() {
 		os.Exit(1)
 	}
 	log.Info("database connected")
-	r := router.New(db)
+	r := router.New(db, log)
 	srv := &http.Server{
 		Addr:    ":" + cfg.App.Port,
 		Handler: r,
@@ -39,13 +39,14 @@ func main() {
 		log.Info("start server", slog.String("port", cfg.App.Port))
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Error("error on start server", slog.Any("error", err))
+			os.Exit(1)
 		}
 	}()
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	<-quit
 	log.Info("shutting down server")
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
 	if err := srv.Shutdown(ctx); err != nil {
