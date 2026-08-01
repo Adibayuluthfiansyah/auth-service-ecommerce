@@ -30,7 +30,7 @@ func main() {
 		os.Exit(1)
 	}
 	log.Info("database connected")
-	r := router.New(db, log)
+	r := router.New(db, log, cfg)
 	srv := &http.Server{
 		Addr:    ":" + cfg.App.Port,
 		Handler: r,
