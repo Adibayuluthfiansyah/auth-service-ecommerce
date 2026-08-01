@@ -5,10 +5,10 @@ import (
 )
 
 type Response struct {
-	Success bool        `json: "success"`
-	Message string      `json: "message"`
-	Data    interface{} `data: "data, omitempty"`
-	Errors  interface{} `data: "errors, omitempty"`
+	Success bool   `json:"success"`
+	Message string `json:"message"`
+	Data    any    `json:"data,omitempty"`
+	Errors  any    `json:"errors,omitempty"`
 }
 
 func Success(c *gin.Context, status int, message string, errors interface{}) {
